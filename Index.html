@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SecureWeb Manager</title>
+<link rel="stylesheet" href="estilos.css" />
+</head>
+<body>
+<div id="app">
+
+  <!-- ============================================================ SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="mark">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L4 5.5V11c0 5.2 3.4 9.9 8 11 4.6-1.1 8-5.8 8-11V5.5L12 2z" fill="#1a1305"/>
+        </svg>
+      </span>
+      <span class="name">SecureWeb<br>Manager<small>Lab. Computación · P3</small></span>
+    </div>
+
+    <nav class="nav" id="mainNav">
+      <button data-target="mod-acceso" class="active"><span class="num">01</span> Acceso &amp; Registro</button>
+      <button data-target="mod-regex"><span class="num">02</span> Motor RegExp</button>
+      <button data-target="mod-cripto"><span class="num">03</span> Encriptación</button>
+      <button data-target="mod-cookies"><span class="num">04</span> Cookies</button>
+      <button data-target="mod-storage"><span class="num">05</span> Web Storage</button>
+      <button data-target="mod-dashboard"><span class="num">06</span> Dashboard</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      SecureWeb Manager v1.0<br>JavaScript puro · Sin frameworks
+    </div>
+  </aside>
+
+  <!-- ============================================================= TOPBAR -->
+  <header class="topbar">
+    <div class="title">Sistema Web de Gestión de Acceso y Preferencias · <strong id="topbarModuleName">Acceso &amp; Registro</strong></div>
+    <div class="session-pill" id="sessionPill">
+      <span class="dot"></span>
+      <span id="sessionUserLabel">Sin sesión activa</span>
+      <span class="clock" id="liveClock">--:--:--</span>
+    </div>
+  </header>
+
+  <!-- =============================================================== MAIN -->
+  <main class="content">
+
+    <!-- ================================================= MODULE 01 · ACCESO -->
+    <section class="module active" id="mod-acceso">
+      <div class="module-head">
+        <div class="eyebrow">Módulo I &amp; II</div>
+        <h2>Registro inteligente y análisis de contraseñas</h2>
+        <p>Crea una cuenta con validación en tiempo real mediante expresiones regulares, o inicia sesión para generar cookies de acceso y estadísticas de sesión.</p>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-registro">Crear cuenta</button>
+        <button class="tab-btn" data-tab="tab-login">Iniciar sesión</button>
+      </div>
+
+      <!-- ------------------------------------------------ REGISTRO -->
+      <div class="tab-panel" id="tab-registro">
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>Formulario de registro</h3>
+            <div class="card-sub">Todos los campos se validan mientras escribes.</div>
+            <div class="alert" id="registroAlert"></div>
+
+            <form id="formRegistro" novalidate>
+              <div class="field" id="f-nombre">
+                <label for="in-nombre">Nombre completo</label>
+                <input type="text" id="in-nombre" placeholder="Ej. Ana María López" autocomplete="off" />
+                <div class="hint">Mínimo 10 caracteres, dos o más palabras, solo letras y espacios.</div>
+                <div class="error">Nombre inválido: revisa longitud y formato.</div>
+              </div>
+
+              <div class="field" id="f-correo">
+                <label for="in-correo">Correo electrónico institucional</label>
+                <input type="text" id="in-correo" placeholder="usuario@edu.gt" autocomplete="off" />
+                <div class="hint">Dominios permitidos: gmail.com, outlook.com, yahoo.com, edu.gt</div>
+                <div class="error">Correo inválido o dominio no permitido.</div>
+              </div>
+
+              <div class="row-2">
+                <div class="field" id="f-telefono">
+                  <label for="in-telefono">Número telefónico</label>
+                  <input type="text" id="in-telefono" placeholder="5555 5555" maxlength="9" autocomplete="off" />
+                  <div class="hint">Formato guatemalteco: 8 dígitos.</div>
+                  <div class="error">Debe tener exactamente 8 dígitos.</div>
+                </div>
+                <div class="field" id="f-nacimiento">
+                  <label for="in-nacimiento">Fecha de nacimiento</label>
+                  <input type="date" id="in-nacimiento" />
+                  <div class="hint">Debes ser mayor de 13 años.</div>
+                  <div class="error">Fecha inválida.</div>
+                </div>
+              </div>
+
+              <div class="field" id="f-usuario">
+                <label for="in-usuario">Nombre de usuario</label>
+                <input type="text" id="in-usuario" placeholder="ana2024" autocomplete="off" />
+                <div class="hint">8–15 caracteres, inicia con letra, al menos un número.</div>
+                <div class="error">Usuario inválido.</div>
+              </div>
+
+              <div class="field" id="f-password">
+                <label for="in-password">Contraseña</label>
+                <input type="password" id="in-password" placeholder="••••••••••" autocomplete="off" />
+                <div class="strength-meter">
+                  <div class="strength-track"><div class="strength-fill" id="strengthFill"></div></div>
+                  <div class="strength-label" id="strengthLabel">Sin evaluar</div>
+                </div>
+                <div class="hint">Mín. 10 caracteres: mayúscula, minúscula, número y carácter especial.</div>
+                <div class="error">La contraseña no cumple los requisitos de seguridad.</div>
+              </div>
+
+              <div class="field" id="f-password2">
+                <label for="in-password2">Confirmar contraseña</label>
+                <input type="password" id="in-password2" placeholder="••••••••••" autocomplete="off" />
+                <div class="error">Las contraseñas no coinciden.</div>
+              </div>
+
+              <div class="actions">
+                <button type="submit" class="btn btn-primary">Registrar usuario</button>
+                <button type="reset" class="btn btn-ghost">Limpiar</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Analizador de seguridad de contraseñas</h3>
+            <div class="card-sub">Módulo II · Evaluación en vivo mientras escribes en el campo de contraseña.</div>
+            <div class="field">
+              <label>Fortaleza actual</label>
+              <div class="strength-track" style="height:10px;">
+                <div class="strength-fill" id="strengthFillBig" style="height:10px;"></div>
+              </div>
+              <div class="strength-label" id="strengthLabelBig" style="margin-top:8px; font-size:13px;">Escribe una contraseña en el formulario para comenzar</div>
+            </div>
+            <hr class="divider">
+            <div class="small text-dim">Criterios evaluados:</div>
+            <ul class="small text-dim" id="strengthCriteria" style="padding-left:18px; line-height:1.9;">
+              <li id="crit-len">Longitud mínima (10)</li>
+              <li id="crit-upper">Letra mayúscula</li>
+              <li id="crit-lower">Letra minúscula</li>
+              <li id="crit-num">Número</li>
+              <li id="crit-special">Carácter especial</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ------------------------------------------------ LOGIN -->
+      <div class="tab-panel" id="tab-login" style="display:none;">
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>Iniciar sesión</h3>
+            <div class="card-sub">Al autenticarte correctamente se generan cookies de acceso (Módulo V).</div>
+            <div class="alert" id="loginAlert"></div>
+            <form id="formLogin">
+              <div class="field">
+                <label for="li-usuario">Nombre de usuario</label>
+                <input type="text" id="li-usuario" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="li-password">Contraseña</label>
+                <input type="password" id="li-password" autocomplete="off" />
+              </div>
+              <div class="actions">
+                <button type="submit" class="btn btn-primary">Ingresar</button>
+                <button type="button" class="btn btn-danger" id="btnLogout">Cerrar sesión</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Bienvenida de acceso</h3>
+            <div class="card-sub">Datos leídos directamente de las cookies del navegador.</div>
+            <div id="welcomeBox">
+              <p class="text-faint small">Aún no has iniciado sesión en esta demo.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================= MODULE 02 · REGEXP -->
+    <section class="module" id="mod-regex">
+      <div class="module-head">
+        <div class="eyebrow">Módulo III</div>
+        <h2>Motor de expresiones regulares</h2>
+        <p>Escribe un patrón, un texto de prueba y ejecuta <code>test()</code>, <code>exec()</code> o <code>replace()</code> para observar el resultado.</p>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Entrada</h3>
+          <div class="field">
+            <label for="rx-pattern">Expresión regular</label>
+            <input type="text" id="rx-pattern" class="mono" placeholder="\b[A-Z][a-z]+\b" value="\b[A-Z][a-z]+\b" />
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="rx-flags">Flags</label>
+              <input type="text" id="rx-flags" class="mono" placeholder="g i m" value="g" />
+            </div>
+            <div class="field">
+              <label for="rx-replace">Reemplazo (para replace)</label>
+              <input type="text" id="rx-replace" class="mono" placeholder="***" value="***" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="rx-text">Texto de prueba</label>
+            <textarea id="rx-text" class="mono" rows="5">Ana y Carlos viajaron a Guatemala en Julio de 2026.</textarea>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" id="btnRxTest">test()</button>
+            <button class="btn btn-teal" id="btnRxExec">exec() — todas las coincidencias</button>
+            <button class="btn btn-ghost" id="btnRxReplace">replace()</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Resultado</h3>
+          <div class="alert" id="rxAlert"></div>
+          <div id="rxResult">
+            <p class="text-faint small">Los resultados de la ejecución aparecerán aquí.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================= MODULE 03 · CRIPTO -->
+    <section class="module" id="mod-cripto">
+      <div class="module-head">
+        <div class="eyebrow">Módulo IV</div>
+        <h2>Sistema de encriptación personalizada</h2>
+        <p>Algoritmo propio de sustitución de vocales (A→@1, E→#2, I→&amp;3, O→*4, U→%5) con conteo de caracteres y registro de fecha/hora de la operación.</p>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Texto</h3>
+          <div class="field">
+            <label for="crypto-input">Texto original o encriptado</label>
+            <textarea id="crypto-input" rows="6" placeholder="Escribe aquí el mensaje...">Reunión de seguridad a las once</textarea>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" id="btnEncrypt">Encriptar</button>
+            <button class="btn btn-teal" id="btnDecrypt">Desencriptar</button>
+            <button class="btn btn-ghost" id="btnCryptoClear">Limpiar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Resultado de la operación</h3>
+          <div class="field">
+            <label>Texto resultante</label>
+            <textarea id="crypto-output" rows="6" readonly class="mono"></textarea>
+          </div>
+          <div class="grid grid-3" style="margin-top:6px;">
+            <div class="stat-card">
+              <div class="stat-label">Caracteres antes</div>
+              <div class="stat-value" id="cryptoBefore">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Caracteres después</div>
+              <div class="stat-value" id="cryptoAfter">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Última operación</div>
+              <div class="stat-value" id="cryptoWhen" style="font-size:13px;">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <div class="flex-between">
+          <h3 class="mt-0">Historial de textos encriptados <span class="badge badge-gold" id="cryptoHistCount">0</span></h3>
+          <button class="btn btn-ghost btn-sm" id="btnClearCryptoHist">Vaciar historial</button>
+        </div>
+        <div class="card-sub">Persistido en localStorage (Módulo VI).</div>
+        <div id="cryptoHistList"></div>
+      </div>
+    </section>
+
+    <!-- ================================================= MODULE 04 · COOKIES -->
+    <section class="module" id="mod-cookies">
+      <div class="module-head">
+        <div class="eyebrow">Módulo V</div>
+        <h2>Gestión avanzada de cookies</h2>
+        <p>Al iniciar sesión se crean cookies con el usuario, la fecha del último acceso y el número total de accesos. Desde aquí puedes inspeccionarlas y administrarlas.</p>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Crear / actualizar cookie manual</h3>
+          <div class="field">
+            <label for="ck-name">Nombre de la cookie</label>
+            <input type="text" id="ck-name" class="mono" placeholder="preferenciaTema" />
+          </div>
+          <div class="field">
+            <label for="ck-value">Valor</label>
+            <input type="text" id="ck-value" class="mono" placeholder="oscuro" />
+          </div>
+          <div class="field">
+            <label for="ck-days">Expira en (días)</label>
+            <input type="number" id="ck-days" value="7" min="1" max="365" />
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" id="btnCkSave">Guardar cookie</button>
+            <button class="btn btn-danger" id="btnCkClearAll">Eliminar todas</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Cookies activas <span class="badge badge-gold" id="ckCount">0</span></h3>
+          <div class="card-sub">Lectura directa de <code>document.cookie</code>.</div>
+          <div id="ckList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================= MODULE 05 · STORAGE -->
+    <section class="module" id="mod-storage">
+      <div class="module-head">
+        <div class="eyebrow">Módulo VI</div>
+        <h2>Web Storage: localStorage &amp; sessionStorage</h2>
+        <p>localStorage conserva usuarios, preferencias e historial de forma permanente. sessionStorage registra la actividad de la sesión actual y desaparece al cerrar el navegador.</p>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Usuarios en localStorage <span class="badge badge-gold" id="lsUserCount">0</span></h3>
+          <div class="row-2">
+            <input type="text" id="lsSearch" placeholder="Buscar usuario..." class="mono" />
+            <button class="btn btn-ghost btn-sm" id="btnLsExport">Exportar JSON</button>
+          </div>
+          <div id="lsUserList" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="card">
+          <h3>Preferencias visuales</h3>
+          <div class="card-sub">Guardadas en localStorage y aplicadas de inmediato.</div>
+          <div class="field">
+            <label for="pref-accent">Color de acento</label>
+            <select id="pref-accent">
+              <option value="gold">Oro (predeterminado)</option>
+              <option value="teal">Teal</option>
+              <option value="blue">Azul</option>
+              <option value="red">Rojo</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pref-density">Densidad de interfaz</label>
+            <select id="pref-density">
+              <option value="cómoda">Cómoda</option>
+              <option value="compacta">Compacta</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btnSavePref">Guardar preferencias</button>
+
+          <hr class="divider">
+
+          <h3>Actividad de sessionStorage</h3>
+          <div class="card-sub">Se reinicia al cerrar el navegador.</div>
+          <div class="grid grid-3">
+            <div class="stat-card">
+              <div class="stat-label">Tiempo en sesión</div>
+              <div class="stat-value" id="ssTime" style="font-size:20px;">0s</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Páginas / vistas de módulo</div>
+              <div class="stat-value" id="ssPages" style="font-size:20px;">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Acciones registradas</div>
+              <div class="stat-value" id="ssActions" style="font-size:20px;">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================= MODULE 06 · DASHBOARD -->
+    <section class="module" id="mod-dashboard">
+      <div class="module-head">
+        <div class="eyebrow">Módulo VII</div>
+        <h2>Panel administrativo</h2>
+        <p>Estadísticas globales del sistema y reporte dinámico de usuarios generado automáticamente en HTML.</p>
+      </div>
+
+      <div class="grid grid-3" style="margin-bottom:18px;">
+        <div class="stat-card">
+          <div class="stat-label">Usuarios registrados</div>
+          <div class="stat-value" id="dashUsers">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Cookies activas</div>
+          <div class="stat-value" id="dashCookies">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Textos encriptados</div>
+          <div class="stat-value" id="dashCrypto">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Claves en localStorage</div>
+          <div class="stat-value" id="dashLS">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Claves en sessionStorage</div>
+          <div class="stat-value" id="dashSS">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Acciones de sesión</div>
+          <div class="stat-value" id="dashActions">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="flex-between">
+          <h3 class="mt-0">Reporte de usuarios</h3>
+          <button class="btn btn-ghost btn-sm" id="btnRefreshDash">Actualizar</button>
+        </div>
+        <div class="card-sub">Tabla generada dinámicamente desde localStorage.</div>
+        <table class="data-table" id="dashTable">
+          <thead>
+            <tr><th>Usuario</th><th>Fecha de registro</th><th>Último acceso</th></tr>
+          </thead>
+          <tbody id="dashTableBody">
+            <tr class="empty-row"><td colspan="3">Sin usuarios registrados todavía.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================================================== ACTIVITY TICKER -->
+  <div class="activity-ticker">
+    <span class="tick-label">● sesión</span>
+    <span class="tick-feed" id="tickFeed">Bienvenido a SecureWeb Manager.</span>
+  </div>
+
+</div>
+
+<!-- Orden de carga: almacenamiento y utilidades base primero,
+     validaciones/negocio después, dashboard.js al final actúa
+     como controlador general que conecta todos los módulos. -->
+<script src="storage.js"></script>
+<script src="cookies.js"></script>
+<script src="seguridad.js"></script>
+<script src="validaciones.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
